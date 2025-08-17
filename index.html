@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Wait List</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Space Mono', monospace;
+            position: relative;
+            background: #0a0a0a;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    #0a0a0a 0px,
+                    #0a0a0a 2px,
+                    #111111 2px,
+                    #111111 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    #0a0a0a 0px,
+                    #0a0a0a 2px,
+                    #0f0f0f 2px,
+                    #0f0f0f 4px
+                ),
+                radial-gradient(
+                    circle at 20% 50%,
+                    rgba(255,255,255,0.02) 0%,
+                    transparent 50%
+                ),
+                radial-gradient(
+                    circle at 80% 50%,
+                    rgba(255,255,255,0.02) 0%,
+                    transparent 50%
+                ),
+                radial-gradient(
+                    circle at 50% 50%,
+                    rgba(255,255,255,0.01) 0%,
+                    transparent 70%
+                );
+            background-size: 4px 4px, 4px 4px, 600px 600px, 600px 600px, 1200px 1200px;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(
+                    180deg,
+                    transparent 0%,
+                    rgba(0,0,0,0.2) 50%,
+                    transparent 100%
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255,255,255,0.01) 2px,
+                    rgba(255,255,255,0.01) 4px
+                );
+            background-size: 100% 100%, 4px 100%;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 100px,
+                    rgba(255,255,255,0.005) 100px,
+                    rgba(255,255,255,0.005) 101px
+                );
+            pointer-events: none;
+            animation: scanlines 8s linear infinite;
+        }
+        
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+        
+        .noise {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            width: 200%;
+            height: 200%;
+            opacity: 0.02;
+            z-index: 1;
+            pointer-events: none;
+            background: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 1px,
+                    rgba(255,255,255,0.1) 1px,
+                    rgba(255,255,255,0.1) 2px
+                );
+            animation: noise 0.2s steps(4) infinite;
+        }
+        
+        @keyframes noise {
+            0% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -5%); }
+            20% { transform: translate(-10%, 5%); }
+            30% { transform: translate(5%, -10%); }
+            40% { transform: translate(-5%, 15%); }
+            50% { transform: translate(-10%, 5%); }
+            60% { transform: translate(15%, 0); }
+            70% { transform: translate(0, 10%); }
+            80% { transform: translate(-15%, 0); }
+            90% { transform: translate(10%, 5%); }
+            100% { transform: translate(5%, 0); }
+        }
+        
+        .container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+        
+        .main-button {
+            position: relative;
+            z-index: 1001;
+            padding: 28px 56px;
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #B0C4DE;
+            background: linear-gradient(
+                145deg,
+                #1a1a1a 0%,
+                #0f0f0f 50%,
+                #050505 100%
+            );
+            border: 2px solid #222;
+            border-radius: 0;
+            cursor: pointer;
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.05),
+                inset 0 -2px 4px rgba(0,0,0,0.8),
+                0 0 20px rgba(176,196,222,0.2),
+                0 10px 30px rgba(0,0,0,0.8),
+                0 2px 5px rgba(0,0,0,0.9);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            overflow: hidden;
+            text-shadow: 0 0 10px rgba(176,196,222,0.5);
+        }
+        
+        .main-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(176,196,222,0.2),
+                transparent
+            );
+            transition: left 0.5s;
+        }
+        
+        .main-button::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(
+                45deg,
+                #B0C4DE,
+                #8FA5C1,
+                #B0C4DE,
+                #8FA5C1
+            );
+            border-radius: 0;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            background-size: 400% 400%;
+            animation: glow 3s ease infinite;
+        }
+        
+        @keyframes glow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .main-button:hover {
+            transform: translateY(-2px);
+            color: #B0C4DE;
+            text-shadow: 0 0 20px rgba(176,196,222,0.8);
+            box-shadow: 
+                inset 0 2px 4px rgba(255,255,255,0.1),
+                inset 0 -2px 4px rgba(0,0,0,0.9),
+                0 0 40px rgba(176,196,222,0.4),
+                0 15px 40px rgba(0,0,0,0.9),
+                0 2px 10px rgba(176,196,222,0.3);
+        }
+        
+        .main-button:hover::before {
+            left: 100%;
+        }
+        
+        .main-button:hover::after {
+            opacity: 0.1;
+        }
+        
+        .main-button:active {
+            transform: translateY(1px);
+            box-shadow: 
+                inset 0 4px 8px rgba(0,0,0,0.9),
+                inset 0 -1px 2px rgba(255,255,255,0.1),
+                0 0 10px rgba(176,196,222,0.3),
+                0 2px 5px rgba(0,0,0,0.8);
+        }
+        
+        .dymo-tape {
+            position: fixed;
+            padding: 12px 24px;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    #B0C4DE 0px,
+                    #B8CDDF 1px,
+                    #A8BBCE 2px,
+                    #B0C4DE 3px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent 0px,
+                    rgba(255,255,255,0.05) 1px,
+                    transparent 2px
+                ),
+                linear-gradient(
+                    135deg,
+                    #B0C4DE 0%,
+                    #A8BBCE 25%,
+                    #B8CDDF 50%,
+                    #A0B4C8 75%,
+                    #B0C4DE 100%
+                );
+            background-size: 4px 100%, 100% 2px, 100% 100%;
+            background-position: 0 0, 0 0, 0 0;
+            color: transparent;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            border-radius: 0;
+            box-shadow: 
+                0 4px 12px rgba(0,0,0,0.8),
+                0 2px 4px rgba(0,0,0,0.9),
+                inset 0 -2px 3px rgba(0,0,0,0.4),
+                inset 0 2px 1px rgba(0,0,0,0.2);
+            transform-origin: center;
+            white-space: nowrap;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInTape 0.5s forwards;
+            border: 1px solid rgba(0,0,0,0.5);
+            z-index: 50;
+        }
+        
+        .dymo-tape::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0,0,0,0.1),
+                rgba(0,0,0,0.3)
+            );
+            border-radius: 0;
+            pointer-events: none;
+        }
+        
+        .dymo-tape::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: rgba(0,0,0,0.5);
+            filter: blur(6px);
+        }
+        
+        .dymo-tape span {
+            display: inline-block;
+            color: rgba(0,0,0,0.85);
+            text-shadow: 
+                -1px -1px 0.5px rgba(0,0,0,0.4),
+                1px 1px 1px rgba(0,0,0,0.2),
+                0 1px 0.5px rgba(0,0,0,0.3);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            opacity: 0;
+            animation: typeChar 0.1s forwards;
+            transform: translateZ(0);
+        }
+        
+        @keyframes fadeInTape {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes typeChar {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px) rotateX(90deg);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translateY(-5px) rotateX(45deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+        
+        .glitch {
+            animation: glitch 2s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 100% { 
+                transform: translate(0);
+                filter: hue-rotate(0deg);
+            }
+            20% {
+                transform: translate(-2px, 2px);
+                filter: hue-rotate(90deg);
+            }
+            40% {
+                transform: translate(-2px, -2px);
+                filter: hue-rotate(180deg);
+            }
+            60% {
+                transform: translate(2px, 2px);
+                filter: hue-rotate(270deg);
+            }
+            80% {
+                transform: translate(2px, -2px);
+                filter: hue-rotate(360deg);
+            }
+        }
+        
+        .tape-1 { top: 8%; left: 5%; transform: rotate(-5deg); }
+        .tape-2 { top: 12%; right: 8%; transform: rotate(3deg); }
+        .tape-3 { bottom: 15%; left: 3%; transform: rotate(-2deg); }
+        .tape-4 { bottom: 10%; right: 5%; transform: rotate(7deg); }
+        .tape-5 { top: 35%; left: 2%; transform: rotate(-8deg); }
+        .tape-6 { top: 40%; right: 4%; transform: rotate(4deg); }
+        .tape-7 { top: 5%; left: 35%; transform: rotate(-3deg); }
+        .tape-8 { bottom: 5%; left: 30%; transform: rotate(2deg); }
+        .tape-9 { top: 60%; left: 8%; transform: rotate(5deg); }
+        .tape-10 { top: 65%; right: 10%; transform: rotate(-6deg); }
+        .tape-11 { bottom: 35%; left: 15%; transform: rotate(3deg); }
+        .tape-12 { bottom: 30%; right: 20%; transform: rotate(-4deg); }
+        .tape-13 { top: 25%; left: 45%; transform: rotate(6deg); }
+        .tape-14 { bottom: 45%; right: 35%; transform: rotate(-7deg); }
+        .tape-15 { top: 50%; left: 60%; transform: rotate(2deg); }
+        
+        .industrial-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(176,196,222,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(176,196,222,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+            animation: gridPulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.1; }
+        }
+        
+        .corner-bracket {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid #B0C4DE;
+            opacity: 0.2;
+            z-index: 10;
+        }
+        
+        .corner-bracket.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+        }
+        
+        .corner-bracket.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+        }
+        
+        .corner-bracket.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+        }
+        
+        .corner-bracket.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+        }
+        
+        .mechanical-element {
+            position: absolute;
+            color: #B0C4DE;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            opacity: 0.3;
+            z-index: 5;
+            animation: flicker 3s infinite;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.1; }
+            51% { opacity: 0.3; }
+            52% { opacity: 0.1; }
+        }
+        
+        .mech-1 { top: 15%; left: 25%; }
+        .mech-2 { top: 80%; right: 25%; }
+        .mech-3 { bottom: 18%; left: 50%; }
+        .mech-4 { top: 45%; right: 15%; }
+        
+        @media (max-width: 768px) {
+            .main-button {
+                padding: 24px 40px;
+                font-size: 18px;
+            }
+            
+            .dymo-tape {
+                font-size: 14px;
+                padding: 8px 16px;
+            }
+            
+            .corner-bracket {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="noise"></div>
+    <div class="industrial-grid"></div>
+    
+    <div class="corner-bracket top-left"></div>
+    <div class="corner-bracket top-right"></div>
+    <div class="corner-bracket bottom-left"></div>
+    <div class="corner-bracket bottom-right"></div>
+    
+    <div class="mechanical-element mech-1">◆ SYS.INIT</div>
+    <div class="mechanical-element mech-2">▼ PROC.RUN</div>
+    <div class="mechanical-element mech-3">● READY</div>
+    <div class="mechanical-element mech-4">■ STANDBY</div>
+    
+    <div class="dymo-tape tape-1"></div>
+    <div class="dymo-tape tape-2"></div>
+    <div class="dymo-tape tape-3"></div>
+    <div class="dymo-tape tape-4"></div>
+    <div class="dymo-tape tape-5"></div>
+    <div class="dymo-tape tape-6"></div>
+    <div class="dymo-tape tape-7"></div>
+    <div class="dymo-tape tape-8"></div>
+    <div class="dymo-tape tape-9"></div>
+    <div class="dymo-tape tape-10"></div>
+    <div class="dymo-tape tape-11"></div>
+    <div class="dymo-tape tape-12"></div>
+    <div class="dymo-tape tape-13"></div>
+    <div class="dymo-tape tape-14"></div>
+    <div class="dymo-tape tape-15"></div>
+    
+    <div class="container">
+        <button class="main-button">Join a wait list</button>
+    </div>
+    
+    <script>
+        const industrialWords = [
+            'ULTRATHINK', 'MECHANISM', 'PROTOTYPE', 'ASSEMBLY', 'PRECISION',
+            'INDUSTRIAL', 'COMPONENT', 'SYNTHETIC', 'MODULAR', 'INTERFACE',
+            'CALIBRATE', 'PROCESS', 'CONSTRUCT', 'ENGINEER', 'FABRICATE',
+            'OPTIMIZE', 'INTEGRATE', 'CONFIGURE', 'MANUFACTURE', 'AUTOMATE',
+            'QUANTUM', 'BINARY', 'NEXUS', 'MATRIX', 'VECTOR',
+            'PROTOCOL', 'SYSTEM', 'KERNEL', 'RUNTIME', 'BUFFER',
+            'COMPILE', 'EXECUTE', 'DEPLOY', 'RENDER', 'COMPUTE',
+            'ALUMINUM', 'TITANIUM', 'CARBON', 'SILICON', 'POLYMER',
+            'THERMAL', 'KINETIC', 'STATIC', 'DYNAMIC', 'HYBRID',
+            'PRESSURE', 'VOLTAGE', 'CURRENT', 'FREQUENCY', 'AMPLITUDE',
+            'DIGITAL', 'ANALOG', 'BINARY', 'QUANTUM', 'NEURAL',
+            'DATAFLOW', 'PIPELINE', 'SCAFFOLD', 'FRAMEWORK', 'BLUEPRINT',
+            'REACTIVE', 'ADAPTIVE', 'RECURSIVE', 'ITERATIVE', 'PARALLEL'
+        ];
+        
+        function getRandomWord() {
+            return industrialWords[Math.floor(Math.random() * industrialWords.length)];
+        }
+        
+        function typewriterEffect(element, text) {
+            element.innerHTML = '';
+            element.classList.remove('glitch');
+            
+            let chars = text.split('');
+            chars.forEach((char, index) => {
+                setTimeout(() => {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    span.style.animationDelay = `${index * 50}ms`;
+                    element.appendChild(span);
+                    
+                    if (index === chars.length - 1) {
+                        setTimeout(() => {
+                            if (Math.random() > 0.7) {
+                                element.classList.add('glitch');
+                            }
+                        }, 500);
+                    }
+                }, index * 80);
+            });
+        }
+        
+        function mechanicalAnimation(element) {
+            const originalTransform = element.style.transform;
+            const angle = parseInt(originalTransform.match(/-?\d+/) || 0);
+            
+            element.style.transition = 'transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+            element.style.transform = `rotate(${angle + (Math.random() * 4 - 2)}deg) translateX(${Math.random() * 4 - 2}px)`;
+            
+            setTimeout(() => {
+                element.style.transform = originalTransform;
+            }, 500);
+        }
+        
+        function initializeTapes() {
+            const tapes = document.querySelectorAll('.dymo-tape');
+            
+            tapes.forEach((tape, index) => {
+                setTimeout(() => {
+                    const word = getRandomWord();
+                    tape.style.animationDelay = `${index * 150}ms`;
+                    typewriterEffect(tape, word);
+                    
+                    if (Math.random() > 0.5) {
+                        setTimeout(() => mechanicalAnimation(tape), 1000);
+                    }
+                }, index * 300);
+            });
+            
+            setInterval(() => {
+                const randomTape = tapes[Math.floor(Math.random() * tapes.length)];
+                const newWord = getRandomWord();
+                
+                randomTape.style.opacity = '0';
+                randomTape.style.transform += ' scale(0.95)';
+                
+                setTimeout(() => {
+                    typewriterEffect(randomTape, newWord);
+                    randomTape.style.opacity = '1';
+                    randomTape.style.transform = randomTape.style.transform.replace(' scale(0.95)', '');
+                    mechanicalAnimation(randomTape);
+                }, 300);
+            }, 3000);
+            
+            setInterval(() => {
+                const randomTapes = Array.from(tapes).sort(() => Math.random() - 0.5).slice(0, 3);
+                randomTapes.forEach(tape => mechanicalAnimation(tape));
+            }, 5000);
+        }
+        
+        function glitchEffect() {
+            const body = document.body;
+            const glitchLayer = document.createElement('div');
+            glitchLayer.style.position = 'fixed';
+            glitchLayer.style.top = '0';
+            glitchLayer.style.left = '0';
+            glitchLayer.style.right = '0';
+            glitchLayer.style.bottom = '0';
+            glitchLayer.style.background = 'rgba(176,196,222,0.1)';
+            glitchLayer.style.pointerEvents = 'none';
+            glitchLayer.style.zIndex = '1000';
+            glitchLayer.style.mixBlendMode = 'screen';
+            
+            body.appendChild(glitchLayer);
+            
+            setTimeout(() => {
+                glitchLayer.remove();
+            }, 50);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTapes();
+            
+            setInterval(() => {
+                if (Math.random() > 0.95) {
+                    glitchEffect();
+                }
+            }, 2000);
+            
+            const mainButton = document.querySelector('.main-button');
+            mainButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                mainButton.style.transform = 'scale(0.98)';
+                
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => glitchEffect(), i * 100);
+                }
+                
+                setTimeout(() => {
+                    mainButton.style.transform = '';
+                }, 200);
+                
+                console.log('Join wait list clicked');
+            });
+            
+            mainButton.addEventListener('mouseenter', () => {
+                document.querySelectorAll('.corner-bracket').forEach(bracket => {
+                    bracket.style.opacity = '0.5';
+                    bracket.style.transition = 'opacity 0.3s';
+                });
+            });
+            
+            mainButton.addEventListener('mouseleave', () => {
+                document.querySelectorAll('.corner-bracket').forEach(bracket => {
+                    bracket.style.opacity = '0.2';
+                });
+            });
+            
+            const mechanicalElements = document.querySelectorAll('.mechanical-element');
+            setInterval(() => {
+                mechanicalElements.forEach(el => {
+                    if (Math.random() > 0.8) {
+                        el.style.opacity = Math.random() * 0.5 + 0.1;
+                    }
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
